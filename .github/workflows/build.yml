@@ -9,6 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - run: gradle test assembleDebug assembleRelease
+      - name: Build
+        run: |
+          S=$(find . -name settings.gradle.kts -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$S" ]; then echo "settings.gradle.kts bulunamadi"; ls -R | head -50; exit 1; fi
+          cd "$(dirname "$S")"
+          gradle test assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
-        with: { name: tyrox-apks, path: "app/build/outputs/apk/**/*.apk" }
+        with: { name: tyrox-apks, path: "**/build/outputs/apk/**/*.apk" }
